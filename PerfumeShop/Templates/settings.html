@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Settings</h1>
+<form method="POST">
+    {% csrf_token %}
+    <p>Username: <strong>{{ request.user.username }}</strong></p>
+    {{ form.errors }}
+    <label>Old Password</label>
+    <input type="password" name="old_password" required>
+
+    <label>New Password</label>
+    <input type="password" name="new_password1" required>
+
+    <label>Confirm New Password</label>
+    <input type="password" name="new_password2" required>
+
+    <button type="submit">Change Password</button>
+</form>
+{% endblock %}

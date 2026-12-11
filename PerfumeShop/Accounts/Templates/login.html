@@ -1,0 +1,45 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Maison Élise - Login</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="auth-body">
+   <div class="auth-container">
+        <div class="auth-left">
+          <h1>PERFUME</h1>
+          <h2>Luxury Fragrance</h2>
+          <p>Discover your signature scent.</p>
+        </div>
+
+        <div class="auth-right">
+          <h1>Welcome Back</h1>
+          <p class="subtitle">Login to your account</p>
+          {% if messages %}
+            {% for message in messages %}
+                <p class="message">{{ message }}</p>
+            {% endfor %}
+          {% endif %}
+
+          <form method="POST">
+            {% csrf_token %} 
+             <label for="username">Username</label>
+             <input type="text" id="username" name="username" placeholder="Enter your username" autocomplete="username" required>
+
+             <label for="password">Password</label>
+             <input type="password" id="password" name="password" placeholder="Enter your password" autocomplete="current-password" required>
+
+             <button type="submit" class="auth-btn">Login</button>
+          </form>
+
+           <p class="auth-link">
+              Don't have an account?
+              <a href="{% url 'register' %}">Register</a>
+           </p>
+        </div>
+    </div>
+</body>
+</html>

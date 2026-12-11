@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="pp">
+    <div class="pp-head">
+        <h1>Products</h1>
+        <div class="pp-tabs">
+            <button type="button" class="on" data-filter="All">All</button>
+            <button type="button" data-filter="Men">Men</button>
+            <button type="button" data-filter="Women">Women</button>
+            <button type="button" data-filter="Unisex">Unisex</button>
+        </div>
+        <input type="text" id="search" placeholder="Search products...">
+        {% if request.user.is_superuser %}
+        <a href="{% url 'add_product' %}" class="pp-add">+ Add Product</a>
+        {% endif %}
+    </div>
+
+    <div class="pp-cards">
+        <div class="pp-card">TOTAL PRODUCTS <strong>{{ products|length }}</strong></div>
+        <div class="pp-card">MEN <strong id="count-Men">0</strong></div>
+        <div class="pp-card">WOMEN <strong id="count-Women">0</strong></div>
+        <div class="pp-card">UNISEX <strong id="count-Unisex">0</strong></div>
+    </div>
+
+    <div class="pp-box">
+        <table class="pp-table">
+            <thead>
+                <tr>
+                    <th>Fragrance</th>
+                    <th>Category</th>
+                    <th>Size</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                    <th>Added</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in products %}
+                <tr class="item" data-category="{{ product.category }}">
+                    <td class="pp-name">
+                        <span class="pp-icon">✦</span>
+                        <div><strong>{{ product.name }}</strong> <small>{{ product.brand }}</small></div>
+                    </td>
+                    <td><span class="pp-tag {{ product.category }}">{{ product.category }}</span></td>
+                    <td>{{ product.size }} ml</td>
+                    <td><strong>${{ product.price }}</strong></td>
+                    <td>{{ product.quantity }}</td>
+                    <td>{{ product.added|date:"M d, Y" }}</td>
+                    <td>
+                        {% if request.user.is_superuser %}
+                          <a href="{% url 'edit_product' product.id %}" class="pp-btn" title="Edit">✎</a>
+                          <a href="{% url 'delete_product' product.id %}" class="pp-btn pp-delete" title="Delete">🗑</a>
+                        {% else %}
+                           View only
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7">No perfumes found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<script>
+    const items = document.querySelectorAll('.item');
+    const tabs = document.querySelectorAll('.pp-tabs button');
+    const search = document.getElementById('search');
+    let selected = 'All';
+
+    ['Men', 'Women', 'Unisex'].forEach(name => {
+        document.getElementById('count-' + name).textContent =
+            document.querySelectorAll('.item[data-category="' + name + '"]').length;
+    });
+
+    function filterProducts() {
+        const word = search.value.toLowerCase();
+        items.forEach(row => {
+            const text = row.querySelector('.pp-name').textContent.toLowerCase();
+            const sameCategory = selected === 'All' || row.dataset.category === selected;
+            row.style.display = sameCategory && text.includes(word) ? '' : 'none';
+        });
+    }
+
+    tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            tabs.forEach(t => t.classList.remove('on'));
+            tab.classList.add('on');
+            selected = tab.dataset.filter;
+            filterProducts();
+        });
+    });
+
+    search.addEventListener('input', filterProducts);
+</script>
+{% endblock %}

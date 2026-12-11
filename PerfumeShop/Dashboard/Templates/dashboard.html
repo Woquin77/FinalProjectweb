@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="welcome-section">
+    <div>
+        <span class="gold-label">OVERVIEW</span>
+        <h1>Welcome back, {{ request.user.username }}!</h1>
+        <p>Here is what's happening with your perfume store today.</p>
+    </div>
+
+</section>
+
+<section class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <span>Total Products</span>
+            <div class="stat-icon">✧</div>
+        </div>
+        <h2>{{ total_products }}</h2>
+        <small>Perfumes in your collection</small>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <span>Total Brands</span>
+            <div class="stat-icon">♛</div>
+        </div>
+        <h2>{{ total_brands }}</h2>
+        <small>Available fragrance brands</small>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <span>Low Stock</span>
+            <div class="stat-icon warning-icon">!</div>
+        </div>
+        <h2>{{ low_stock }}</h2>
+        <small>Products need restocking</small>
+    </div>
+</section>
+
+<section class="content-card">
+
+    <div class="section-heading">
+        <div>
+            <span class="gold-label">COLLECTION</span>
+            <h2>Recent Perfumes</h2>
+            <p>Your latest added fragrance products</p>
+        </div>
+
+        <a href="{% url 'product_list' %}" class="view-all">
+            View All Products →
+        </a>
+    </div>
+
+    <div class="table-wrapper">
+        <table class="luxury-table">
+            <thead>
+                <tr>
+                    <th>PRODUCT NAME</th>
+                    <th>BRAND</th>
+                    <th>PRICE</th>
+                    <th>QUANTITY</th>
+                    <th>STATUS</th>
+                    <th>ACTION</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for product in recent_products %}
+                <tr>
+                    <td>
+                        <strong>{{ product.name }}</strong>
+                    </td>
+                    <td>{{ product.brand }}</td>
+                    <td>${{ product.price }}</td>
+                    <td>{{ product.quantity }}</td>
+                    <td>
+                        {% if product.quantity <= 5 %}
+                            <span class="status-low">Low Stock</span>
+                        {% else %}
+                            <span class="status-good">In Stock</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if request.user.is_superuser %}
+                            <a href="{% url 'edit_product' product.id %}" class="edit-button">Edit</a>
+                            <a href="{% url 'delete_product' product.id %}" class="edit-button" style="color: #c46a55; margin-left: 12px;">Delete</a>
+                        {% else %}
+                            View only
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="empty-row">
+                        No perfume products yet.
+                        {% if request.user.is_superuser %}
+                          <a href="{% url 'add_product' %}">Add your first perfume</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="content-card">
+    <div class="section-heading">
+        <div>
+            <span class="gold-label">SALES</span>
+            <h2>Orders</h2>
+            <p>Customer orders for your perfume store</p>
+        </div>
+
+        <button type="button" class="gold-button" popovertarget="order-box">
+            + New Order
+        </button>
+    </div>
+
+    <div class="table-wrapper">
+        <table class="luxury-table">
+            <thead>
+                <tr>
+                    <th>ORDER NO.</th>
+                    <th>CUSTOMER</th>
+                    <th>PERFUME</th>
+                    <th>QUANTITY</th>
+                    <th>TOTAL</th>
+                    <th>STATUS</th>
+                    <th>ACTION</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td>#{{ order.id }}</td>
+                    <td><strong>{{ order.customer_name }}</strong></td>
+                    <td>{{ order.product.name }}</td>
+                    <td>{{ order.quantity }}</td>
+                    <td>${{ order.total }}</td>
+                    <td>{% if order.status == 'Completed' %}<span class="status-good">Received</span>
+                        {% else %}
+                       <span class="status-low">{{ order.status }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{% if order.status == 'Pending' %}<form method="POST" action="{% url 'mark_received' order.id %}" style="margin: 0; padding: 0; background: none; border: none; box-shadow: none;">
+                        {% csrf_token %}
+                        <button type="submit" class="gold-button" style="margin: 0; padding: 8px 14px; border: none; cursor: pointer;">Mark Received</button>
+                        </form>
+                        {% else %}
+                           -
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="empty-row">No orders yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</section>
+
+<div id="order-box" popover>
+    <form method="POST">
+        {% csrf_token %}
+
+        <h2>New Order</h2>
+
+        <label for="customer_name">Customer Name</label>
+        <input type="text" id="customer_name" name="customer_name" autocomplete="off" required>
+
+        <label for="product">Perfume</label>
+        <select id="product" name="product" required>
+            <option value="">-- Choose a perfume --</option>
+            {% for product in products %}
+                <option value="{{ product.id }}">
+                    {{ product.name }} - ${{ product.price }} ({{ product.quantity }} in stock)
+                </option>
+            {% endfor %}
+        </select>
+
+        <label for="quantity">Quantity</label>
+        <input type="number" id="quantity" name="quantity" min="1" value="1" required>
+
+        <button type="submit">Add Order</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Add New Perfume</h1>
+<form method="POST">
+    {% csrf_token %}
+
+    <label>Perfume Name</label>
+    <input type="text" name="name" placeholder="Enter perfume name" required>
+
+    <label>Brand</label>
+    <input type="text" name="brand" placeholder="Enter brand" required>
+
+    <label>Price ($)</label>
+    <input type="number" name="price" step="0.01" min="0" placeholder="Enter price" required>
+
+    <label>Quantity</label>
+    <input type="number" name="quantity" min="0" placeholder="Enter quantity" required>
+
+    <label>Description</label>
+    <textarea name="description" placeholder="Enter description"></textarea>
+
+    <label>Category</label>
+    <select name="category" required>
+        <option value="Men">Men</option>
+        <option value="Women">Women</option>
+        <option value="Unisex" selected>Unisex</option>
+    </select>
+
+    <label>Size (ml)</label>
+    <input type="number" name="size" min="1" value="100" required>
+
+    <button type="submit">Save Perfume</button>
+    <a href="{% url 'product_list' %}">Cancel</a>
+</form>
+{% endblock %}

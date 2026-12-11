@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Edit Perfume</h1>
+<form method="POST">
+    {% csrf_token %}
+
+    <label>Perfume Name</label>
+    <input type="text" name="name" value="{{ product.name }}" required>
+
+    <label>Brand</label>
+    <input type="text" name="brand" value="{{ product.brand }}" required>
+
+    <label>Price ($)</label>
+    <input type="number" name="price" step="0.01" min="0" value="{{ product.price }}" required>
+
+    <label>Quantity</label>
+    <input type="number" name="quantity" min="0" value="{{ product.quantity }}" required>
+
+    <label>Category</label>
+    <select name="category" required>
+        <option value="Men" {% if product.category == 'Men' %}selected{% endif %}>Men</option>
+        <option value="Women" {% if product.category == 'Women' %}selected{% endif %}>Women</option>
+        <option value="Unisex" {% if product.category == 'Unisex' %}selected{% endif %}>Unisex</option>
+    </select>
+
+    <label>Size (ml)</label>
+    <input type="number" name="size" min="1" value="{{ product.size }}" required>
+
+    <label>Description</label>
+    <textarea name="description">{{ product.description|default_if_none:"" }}</textarea>
+
+    <button type="submit">Update Perfume</button>
+    <a href="{% url 'product_list' %}">Cancel</a>
+</form>
+{% endblock %}
